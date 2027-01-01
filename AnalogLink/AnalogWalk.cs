@@ -17,14 +17,20 @@ namespace AnalogLink;
 internal sealed class AnalogWalk
 {
     private const int Up = 8, Down = 4, Left = 2, Right = 1, AnyWay = 15;
+    private const int Keep = 0x80;                  // in link_cant_change_direction, a bit the game has no use for: he faces as he does, for a frame
     private const int One = 256;                    // a pixel, as the game counts its subpixels
     private const float Full = 0.9f;                // tilted this far, he walks at full speed
     private const float Slowest = 0.35f;            // the least he walks, as a part of it
 
     // Options
     public bool TiltIsSpeed = true;
+    public bool Turned = true;                      // he has pictures for the corners: there he faces up or down (DiagonalPictures)
     public int Percent = 100;                       // of the game's walking speed (up to 140: see Steps)
     public float Snap = 0.105f;                     // tan 6 degrees: closer to a straight line than this is straight
+
+    /// <summary>For the debug view: the mod steered him this frame, and the speed it asked for (pixels a frame).</summary>
+    public bool Steers { get; private set; }
+    public float Speed { get; private set; }
 
     private int[] _lent, _before;                   // the speeds put in place for one frame, and those that were there
     private bool _isLent;
@@ -33,6 +39,7 @@ internal sealed class AnalogWalk
     public void BeforeFrame(Vector2 stick, int released, long frame)
     {
         GiveBack();
+        Steers = false;
         var m = Game.Memory;
         if (stick == Vector2.Zero)
         {
@@ -66,7 +73,7 @@ internal sealed class AnalogWalk
         if (ways != m.link_direction_last)
             NewWay(m);
         if (m.link_cant_change_direction == 0)
-            m.link_direction_facing = Face(m.link_direction_facing, ways, ax, ay);
+            m.link_direction_facing = Turned ? FaceTurned(m.link_direction_facing, ways, ax, ay) : Face(m.link_direction_facing, ways, ax, ay);
         bool facesX = m.link_direction_facing >= 4;
 
         // what he owes on each axis, whole pixels and the rest (kept as the game keeps it: always counted to the right and down)
@@ -74,13 +81,17 @@ internal sealed class AnalogWalk
         int fy = Rest(m.link_subpixel_y, stick.Y) + (int)MathF.Round(speed * ay);
         int px = fx / One, py = fy / One;
         bool stopped = ax > ay ? speed * ax >= One && m.link_x_vel == 0 : speed * ay >= One && m.link_y_vel == 0;
-        int now = Steps(ref px, ref py, ax > 0, ay > 0, facesX, stopped, ways, out int velocity);
+        int now = Steps(ref px, ref py, ax > 0, ay > 0, Turned ? null : facesX, stopped, ways, out int velocity);
+
+        if (((facesX ? Left | Right : Up | Down) & now) == 0)
+            m.link_cant_change_direction |= Keep;   // (the game would turn him to the one way left)
 
         m.link_direction_last = (byte)now;          // (else the game takes it for a new way, and forgets the subpixels)
         m.joypad1H_last = (byte)(m.joypad1H_last & ~AnyWay | now);
         m.link_subpixel_x = Before(px, velocity, stick.X < 0, (now & (Left | Right)) != 0);
         m.link_subpixel_y = Before(py, velocity, stick.Y < 0, (now & (Up | Down)) != 0);
         Lend(speeds, original.Length, own, entry, velocity);
+        (Steers, Speed) = (true, speed / One);
 
         // his feet keep pace with him
         if (tilt < 1 && (long)(frame * (double)tilt) == (long)((frame + 1) * (double)tilt))
@@ -99,6 +110,7 @@ internal sealed class AnalogWalk
             return;
         GiveBack();
         var m = Game.Memory;
+        m.link_cant_change_direction &= Keep ^ 0xff;
         if (!CanSteer(m) || m.link_direction_last == 0)
             return;                                 // the game took him: a pit, a door, a blow
         m.link_direction_last = (byte)_ways;
@@ -143,9 +155,13 @@ internal sealed class AnalogWalk
         return ax > ay ? (ways & Left) != 0 ? (byte)4 : (byte)6 : (ways & Up) != 0 ? (byte)0 : (byte)2;
     }
 
+    // To a side only near to it: 20 degrees to turn there, 25 to leave it.
+    private static byte FaceTurned(byte facing, int ways, float ax, float ay) =>
+        ay <= ax * (facing >= 4 ? 0.466f : 0.364f) ? (ways & Left) != 0 ? (byte)4 : (byte)6 : (ways & Up) != 0 ? (byte)0 : (byte)2;
+
     // One speed moves both axes, so with both held their steps may be 1 pixel apart at most. An axis that owes nothing is let go
-    // for the frame instead - never the one he faces, nor while a wall holds the other (he would start to push it).
-    private static int Steps(ref int px, ref int py, bool onX, bool onY, bool facesX, bool stopped, int ways, out int velocity)
+    // for the frame instead - never the one he faces (null: any, see Keep), nor while a wall holds the other (he would start to push it).
+    private static int Steps(ref int px, ref int py, bool onX, bool onY, bool? facesX, bool stopped, int ways, out int velocity)
     {
         if (onX && onY)
         {
@@ -191,5 +207,9 @@ internal sealed class AnalogWalk
         (_before, _lent, _isLent) = (null, null, false);
     }
 
-    public void Stop() => GiveBack();
+    public void Stop()
+    {
+        GiveBack();
+        Steers = false;
+    }
 }
