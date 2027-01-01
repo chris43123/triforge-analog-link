@@ -13,7 +13,7 @@ To install it in your usual game:
 
     dotnet publish -p:PublishProfile=Triforge
 
-then add `.triforge/Packages/AnalogLink-1.2.0.tfmod` in the launcher (My mods).
+then add `.triforge/Packages/AnalogLink-1.2.1.tfmod` in the launcher (My mods).
 
 ## Options (Options > Controls)
 
@@ -24,8 +24,8 @@ then add `.triforge/Packages/AnalogLink-1.2.0.tfmod` in the launcher (My mods).
 - **Diagonal pictures**: Link seen from the corner as he walks with the stick, and a half-circle slash around the corner he strikes. Off: the game's four pictures
 - **Show the stick and the walk** (also the G key): draws over Link what the stick asks (blue), how he really moves (yellow) and where the sword aims (green)
 
-The diagonal pictures are made while you play, from your own copy of the game: no graphics of the game are in the mod. Only his head
-seen from the front corner, his arm in a slash and the sword's trail are drawn by the mod.
+The diagonal pictures are made while you play, from your own copy of the game: no graphics of the game are in the mod. Only his arm
+in a slash and the sword's trail are drawn by the mod.
 
 ## What stays the game's
 

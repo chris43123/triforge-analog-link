@@ -1,7 +1,7 @@
 # Analog Link: handoff
 
 A mod for Triforge (https://github.com/Lejiww/Triforge, a C# port of A Link to the Past). Goal: movement and sword like A Link
-Between Worlds. Version 1.2.0. Built against and played in Triforge 1.13.2 (mod API 14.44).
+Between Worlds. Version 1.2.1. Built against and played in Triforge 1.13.2 (mod API 14.44).
 
 ## Layout
 - `AnalogLink/`: the mod, from Triforge's mod template. `AnalogWalk.cs`: 360 degree walking. `DiagonalSword.cs`: diagonal cuts and beams.

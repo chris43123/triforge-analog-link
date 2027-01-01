@@ -9,7 +9,7 @@ public sealed class AnalogLinkMod : Mod
 {
     public override string Id => "AnalogLink";
     public override string Name => "Analog Link";
-    public override Version Version => new(1, 2, 0);
+    public override Version Version => new(1, 2, 1);
     public override string Author => "Chris";
     public override string Description => "Link walks in every direction with the left stick, faster or slower as you tilt it. He is seen from the corners too, and his sword and its beams strike diagonally.";
 

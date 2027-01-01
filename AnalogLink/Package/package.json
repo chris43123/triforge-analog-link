@@ -1,0 +1,11 @@
+{
+  "website": "https://github.com/chris43123/triforge-analog-link",
+  "license": "MIT",
+  "tags": [
+    "movement",
+    "analog",
+    "sword",
+    "controls"
+  ],
+  "changes": "First version in the catalogue: walking in every direction, diagonal pictures, slashes and sword beams."
+}

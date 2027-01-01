@@ -8,9 +8,9 @@ namespace AnalogLink;
 /// sides only.
 ///
 /// The pictures are made here, from the player's own game: his body of the walk up or down, turned by moving its middle a pixel
-/// and thinning the far arm, under a head seen from the corner. From behind, that head is the game's own (the start of
-/// his swing upwards); from the front it is drawn below. Everything is in the numbers of his palette, and takes its colors as it
-/// is shown: tunics, gloves, flashes and fades are right by themselves.
+/// and thinning the far arm, under a head seen from the corner. That head is the game's own too: from behind, it is the one of
+/// the start of his swing upwards; from the front, the one he has on the stairs. Everything is in the numbers of his palette,
+/// and takes its colors as it is shown: tunics, gloves, flashes and fades are right by themselves.
 ///
 /// He counts as facing up or down meanwhile (<see cref="AnalogWalk.Turned"/>), so the game's shield is in the right hand.
 /// What is kept here is for the picture alone: nothing of it goes back into the game.
@@ -22,24 +22,6 @@ internal sealed class DiagonalPictures
     private const int H = 28, Y0 = -3;
     private const int Steps = 9, Outline = 5;
     private const LinkParts InHand = LinkParts.Held | LinkParts.Shield;
-
-    // His head from the front, turned to the right: the numbers of his palette.
-    private static readonly string[] Front =
-    [
-        ".......55555......",
-        ".....55ccccb5.....",
-        "....5bcccccbb5....",
-        "...55bccbbb6655...",
-        "..5b45bbb6666585..",
-        "..54455666655885..",
-        "..53445555888885..",
-        "..53345888885535..",
-        "...5335855553135..",
-        "...5558315445135..",
-        "....58331544535...",
-        ".....553334435....",
-        ".......55335......"
-    ];
 
     private static readonly int[] Rise = [0, 0, 1, 2, 0, 0, 1, 2, 0];   // how high his head is at each step of the walk
 
@@ -185,11 +167,13 @@ internal sealed class DiagonalPictures
         }
         else
         {
-            head = new byte[W * rows];
-            for (int y = 0; y < Front.Length; y++)
-                for (int x = 0; x < W; x++)
-                    if (Front[y][x] != '.' && y + 1 - y0 is >= 0 and var row && row < rows)
-                        head[row * W + x] = Convert.ToByte(Front[y][x].ToString(), 16);
+            head = Read(game, BodyPose.ClimbingUp, 1, Facing.Down, rows, y0);
+            for (int i = 0; i < head.Length; i++)   // (to the end of his chin)
+            {
+                int x = i % W, y = i / W + y0;
+                if (y > 13 || y == 13 && x is < 7 or > 12)
+                    head[i] = 0;
+            }
         }
         return left ? Mirrored(head) : head;
     }
